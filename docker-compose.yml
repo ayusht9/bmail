@@ -7,8 +7,9 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      # Native host folder where Bmail stores configs, credentials, logs, and .eml backups
-      - ./bmail-data:/data
+      # Mount your native Bmail data folder so Docker and the desktop app share the same mail & config:
+      # Windows: ${LOCALAPPDATA}/Bmail:/data   (e.g. C:\Users\<you>\AppData\Local\Bmail:/data)
+      - ${LOCALAPPDATA:-./bmail-data}/Bmail:/data
     environment:
       - PORT=3000
       - BMAIL_DATA_DIR=/data
