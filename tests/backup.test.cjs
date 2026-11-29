@@ -12,7 +12,7 @@ test('decoded subjects, India month boundaries, and Windows filenames', () => {
   const result = messageLocation('INBOX', key, 42, source);
   assert.equal(result.subject, 'Invoice: October');
   assert.equal(result.sender, 'accounts@example.com');
-  assert.equal(result.file, path.join('messages', 'INBOX__aaaaaaaaaaaa-1', '2026-11', '2026-11-01_accounts@example.com_Invoice_ October__42.eml'));
+  assert.equal(result.file, path.posix.join('messages', 'INBOX__aaaaaaaaaaaa-1', '2026-11', '2026-11-01_accounts@example.com_Invoice_ October__42.eml'));
   assert.notEqual(result.file, messageLocation('INBOX', key, 43, source).file);
   const fallback = messageLocation('Sent', key, 1, Buffer.from('Date: invalid\nSubject: \n\nbody'), '2026-03-01T00:00:00Z');
   assert.ok(fallback.file.endsWith('2026-03-01_Unknown sender_No subject__1.eml'));

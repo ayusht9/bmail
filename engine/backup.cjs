@@ -34,6 +34,8 @@ function readJson(filename, fallback) {
   if (!fs.existsSync(filename)) return fallback;
   return JSON.parse(fs.readFileSync(filename, 'utf8').replace(/^\uFEFF/, ''));
 }
+// Manifest paths are stored with "/" so Windows and Linux (Docker) can share one archive.
+const portablePath = file => String(file).replace(/\\/g, '/');
 function safeName(value, limit = 80) {
   return Array.from(value.normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, '_')
     .replace(/\s+/g, ' ').trim()).slice(0, limit).join('').replace(/[. ]+$/, '') || 'No subject';
@@ -61,7 +63,7 @@ function messageLocation(folderName, key, uid, source, internalDate) {
     : 'Unknown-date';
   const month = dateText === 'Unknown-date' ? 'Unknown-month' : dateText.slice(0, 7);
   const folder = safeName(folderName, 30) + '__' + key.slice(0, 12) + '-' + key.split('-').at(-1);
-  return { file: path.join('messages', folder, month,
+  return { file: path.posix.join('messages', folder, month,
     dateText + '_' + safeName(sender, 45) + '_' + safeName(subject, 70) + '__' + uid + '.eml'), subject, sender, sentAt };
 }
 function organize(root, manifest) {
@@ -70,10 +72,10 @@ function organize(root, manifest) {
   for (const [key, folder] of Object.entries(manifest.folders)) {
     for (const [uid, record] of Object.entries(folder.messages)) {
       if (!validateRecord(root, record)) throw new Error('Cannot organize missing or damaged email: ' + record.file);
-      const oldFile = path.resolve(root, record.file);
+      const oldFile = path.resolve(root, portablePath(record.file));
       const source = fs.readFileSync(oldFile);
       const location = messageLocation(folder.name, key, uid, source, record.internalDate);
-      if (record.file === location.file) continue;
+      if (portablePath(record.file) === location.file) continue;
       const destination = path.join(root, location.file);
       if (fs.existsSync(destination)) {
         if (!fs.readFileSync(destination).equals(source)) throw new Error('Destination contains a different email');
@@ -90,7 +92,7 @@ function organize(root, manifest) {
   return moved;
 }
 function validateRecord(root, record) {
-  const filename = path.resolve(root, record.file);
+  const filename = path.resolve(root, portablePath(record.file));
   if (!filename.startsWith(path.resolve(root) + path.sep)) throw new Error('Unsafe manifest path');
   try {
     const bytes = fs.readFileSync(filename);
@@ -279,7 +281,7 @@ async function backup(client, root, config, log = console.log, context = {}) {
               lastProgress = received;
               log('    ' + (received / 1048576).toFixed(1) + '/' + (total / 1048576).toFixed(1) + ' MB');
             }
-          }, previousValid ? fs.readFileSync(path.resolve(root, previous.file)) : undefined, () => controls.checkpoint(false));
+          }, previousValid ? fs.readFileSync(path.resolve(root, portablePath(previous.file))) : undefined, () => controls.checkpoint(false));
           await controls.checkpoint(false);
           // Concurrent deletion must make the run incomplete, rather than silently claiming full coverage.
           if (!message || message.uid !== uid || !Buffer.isBuffer(message.source) || !message.source.length)
