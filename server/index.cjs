@@ -50,11 +50,15 @@ function inside(base, target) {
 }
 
 function sanitizeAccountName(email) {
-  return String(email || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9._@-]+/g, '_')
-    .replace(/^[._-]+|[._-]+$/g, '') || 'account';
+  const normalized = String(email || '').trim().toLowerCase();
+  let name = '';
+  for (const byte of Buffer.from(normalized, 'utf8')) {
+    const ch = String.fromCharCode(byte);
+    if (/[a-z0-9@._+-]/.test(ch)) name += ch;
+    else name += '%' + byte.toString(16).toUpperCase().padStart(2, '0');
+  }
+  if (name.endsWith('.')) name = name.slice(0, -1) + '%2E';
+  return name || 'account';
 }
 
 function accountsDir() {
@@ -78,16 +82,18 @@ function listAccounts() {
 }
 
 function activeAccountEmail() {
-  const active = readJson(path.join(BASE_ROOT, 'active-account.json'));
-  if (active?.email) return active.email;
+  const settings = readJson(path.join(BASE_ROOT, 'app-settings.json'));
+  if (settings?.activeAccount) return settings.activeAccount;
+  const legacy = readJson(path.join(BASE_ROOT, 'active-account.json'));
+  if (legacy?.email) return legacy.email;
   const accounts = listAccounts();
   return accounts[0] || null;
 }
 
 function setActiveAccount(email) {
   atomicWrite(
-    path.join(BASE_ROOT, 'active-account.json'),
-    JSON.stringify({ email: email || null }, null, 2) + '\n'
+    path.join(BASE_ROOT, 'app-settings.json'),
+    JSON.stringify({ activeAccount: email || null }, null, 2) + '\n'
   );
 }
 
