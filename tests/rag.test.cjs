@@ -58,7 +58,7 @@ const corpus = [
     body: 'Hello,\n\nPlease find invoice 4471 attached. Payment is due by 15 November 2026.\n\nRegards,\nBilling' },
   { from: 'HR <hr@example.com>', subject: 'Happy birthday to our colleague', date: 'Tue, 03 Nov 2026 09:00:00 +0000', messageId: 'b1@x',
     body: 'Wishing a very happy birthday to Priya from the whole team!' },
-  { from: 'Ravi <ravi@example.com>', subject: 'DB access request', date: 'Wed, 11 Nov 2026 08:00:00 +0000', messageId: 'c1@x',
+  { from: 'Omar <omar@example.com>', subject: 'DB access request', date: 'Wed, 11 Nov 2026 08:00:00 +0000', messageId: 'c1@x',
     body: 'Hi, I need read access to the production database for the reporting job.' },
   { from: 'Me <me@example.com>', subject: 'Re: DB access request', date: 'Wed, 11 Nov 2026 09:30:00 +0000', messageId: 'c2@x',
     inReplyTo: 'c1@x', references: ['c1@x'], body: 'Approved. Access granted until Friday.\n\n> Hi, I need read access to the production database' },
@@ -94,7 +94,7 @@ test('index syncs incrementally, ranks hybrid results, filters, and reads thread
   assert.ok(bill[0].matchedBy.includes('semantic'));
   const db = searchIndex(backup.root, 'database access', { embedder: fakeEmbedder });
   assert.match(db[0].subject, /DB access request/);
-  assert.equal(searchIndex(backup.root, 'database access', { embedder: fakeEmbedder, filters: { from: 'ravi' } }).length, 1);
+  assert.equal(searchIndex(backup.root, 'database access', { embedder: fakeEmbedder, filters: { from: 'omar' } }).length, 1);
   assert.equal(searchIndex(backup.root, 'invoice', { filters: { after: '2026-11-05' } }).length, 0, 'date filter');
   assert.equal(searchIndex(backup.root, 'birthday')[0].subject, 'Happy birthday to our colleague', 'keyword-only mode');
 

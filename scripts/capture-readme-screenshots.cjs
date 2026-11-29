@@ -72,6 +72,34 @@ const fixture = {
   },
 };
 
+// Fictional Insights for the same demo mailbox.
+const months = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+fixture.insights = {
+  account: 'alex@example.com', generatedAt: day(0),
+  totals: { emails: 1284, received: 1137, sent: 147, senders: 162, needsReply: 4, firstAt: '2025-12-02T09:14:00Z', lastAt: day(0) },
+  needsReply: [
+    { id: 'n1', file: 'emails/INBOX/5.eml', subject: 'Quarterly planning notes', from: 'Sam Carter', folder: 'INBOX', receivedAt: day(1), waitingDays: 1,
+      reasons: ['Asks a question', 'Sent to you directly', 'No reply from you yet'], excerpt: 'Hi Alex, could you review the draft roadmap and confirm the Q1 priorities before Thursday’s meeting?' },
+    { id: 'n2', file: 'emails/INBOX/8.eml', subject: 'Re: Apartment lease renewal', from: 'Harbor Homes', folder: 'INBOX', receivedAt: day(3), waitingDays: 3,
+      reasons: ['Makes a request', 'Sent to you directly', 'No reply from you yet'], excerpt: 'Please confirm whether you would like to renew for 12 months so we can prepare the paperwork.' },
+    { id: 'n3', file: 'emails/INBOX/9.eml', subject: 'Dinner on Friday?', from: 'Chris Ng', folder: 'INBOX', receivedAt: day(4), waitingDays: 4,
+      reasons: ['Asks a question', 'Sent to you directly', 'No reply from you yet'], excerpt: 'Are you free on Friday evening? Thinking of the new place near the river, around 7.' },
+  ],
+  topSenders: [
+    ['Sam Carter', 'Work', 64], ['DevSummit', 'Newsletter', 51], ['Northwind Bank', 'Finance & orders', 44], ['Jamie Lee', 'Personal', 39],
+    ['Woodgrove Accounts', 'OTP & security', 33], ['Tailspin Deliveries', 'Notifications', 29], ['Priya Shah', 'Personal', 26], ['Fabrikam Studio', 'Finance & orders', 21],
+  ].map(([name, category, count]) => ({ name, address: name.toLowerCase().replace(/\s+/g, '.') + '@example.com', category, count, lastAt: day(2) })),
+  categories: [['Work', 318], ['Personal', 241], ['Newsletter', 187], ['Notifications', 142], ['Finance & orders', 98], ['Marketing', 81], ['OTP & security', 46], ['Social', 24]]
+    .map(([name, count]) => ({ name, count, share: count / 1137 })),
+  topics: [
+    ['quarterly planning', 9, 41, 'Quarterly planning notes'], ['lease renewal', 5, 17, 'Re: Apartment lease renewal'], ['conference', 6, 15, 'Conference schedule and venue map'],
+    ['hiking trip', 4, 22, 'Re: Weekend hiking plans'], ['invoice', 7, 12, 'Invoice #4821 from Fabrikam Studio'], ['flight', 4, 9, 'Flight confirmation: LHR → SFO'],
+  ].map(([topic, threads, messages, example]) => ({ topic, threads, messages, lastAt: day(1), examples: [example] })),
+  busiestThreads: [['Quarterly planning notes', 14, 5], ['Weekend hiking plans', 11, 4], ['Apartment lease renewal', 7, 2], ['Conference schedule and venue map', 5, 3]]
+    .map(([subject, messages, participants], i) => ({ subject, messages, participants, lastAt: day(i + 1), id: 't' + i, file: `emails/INBOX/${i}.eml` })),
+  months: months.map((month, i) => ({ month, count: [71, 84, 92, 88, 97, 79, 86, 102, 95, 110, 118, 115][i] })),
+};
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const server = http.createServer((request, response) => {
@@ -101,6 +129,7 @@ const fixture = {
             case 'get_mail_page': return window.fixtureMailPage(data.localStats.recent.filter(m => !args.folder || m.folder === args.folder), args);
             case 'get_saved_mail': return data.localStats.recent.filter(m => m.backedUp && (!args.folder || m.folder === args.folder));
             case 'get_saved_message': return fx.message;
+            case 'get_mail_insights': return structuredClone(fx.insights);
             case 'get_desktop_preferences': return { closeToTray: true, scheduledBackupsEnabled: true, cloudBackupsEnabled: true };
             case 'get_microsoft_sign_in_status': return { available: false };
             case 'manage_schedule': return structuredClone(schedule);
@@ -124,6 +153,14 @@ const fixture = {
       await page.getByRole('region', { name: 'Email preview' }).waitFor();
       await page.waitForTimeout(800);
       await shot(scheme === 'light' ? 'home' : 'home-dark');
+      await tab('Insights');
+      await page.locator('.insight-tiles').waitFor();
+      await page.waitForTimeout(400);
+      await shot(scheme === 'light' ? 'insights' : 'insights-dark');
+      await page.evaluate(() => { const pane = document.querySelector('.mail-workspace'); const card = document.querySelector('.insight-grid .insight-card:nth-child(2)'); pane.scrollTop = card.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 64; });
+      await page.waitForTimeout(300);
+      await shot(scheme === 'light' ? 'insights-charts' : 'insights-charts-dark');
+      await tab('Home');
       if (scheme === 'dark') { await page.close(); continue; }
 
       await page.keyboard.press('Control+k');

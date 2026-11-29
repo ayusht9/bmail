@@ -1,5 +1,5 @@
 export const workspaceTabs = [
-  ['mailbox', 'Home'], ['options', 'Backup'],
+  ['mailbox', 'Home'], ['insights', 'Insights'], ['options', 'Backup'],
   ['scheduler', 'Scheduler'], ['activity', 'Activity'], ['preferences', 'Preferences'],
 ];
 
