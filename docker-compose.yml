@@ -1,0 +1,16 @@
+services:
+  bmail:
+    build: .
+    # Or after pushing to Docker Hub:
+    # image: <your-dockerhub-username>/bmail:latest
+    container_name: bmail
+    ports:
+      - "3000:3000"
+    volumes:
+      # Native host folder where Bmail stores configs, credentials, logs, and .eml backups
+      - ./bmail-data:/data
+    environment:
+      - PORT=3000
+      - BMAIL_DATA_DIR=/data
+      - MAIL_VAULT_DATA_DIR=/data
+    restart: unless-stopped

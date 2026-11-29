@@ -1,10 +1,12 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { isTauri } from './bridge.js';
 
 export function startupHeader(logoUrl) {
   return `<header class="app-toolbar" data-tauri-drag-region><div class="app-name" data-tauri-drag-region><img class="app-logo" src="${logoUrl}" alt="" width="28" height="28"><strong>Bmail</strong></div><div class="toolbar-spacer" data-tauri-drag-region></div>${windowControls()}</header>`;
 }
 
 export function windowControls() {
+  if (!isTauri) return '';
   const controls = [
     ['minimize', 'Minimize window', '<path d="M4 10h12"/>'],
     ['maximize', 'Maximize or restore window', '<rect x="4.5" y="4.5" width="11" height="11"/>'],
@@ -14,8 +16,9 @@ export function windowControls() {
 }
 
 export function controlWindow(action) {
-  const window = getCurrentWindow();
-  if (action === 'window-minimize') return window.minimize();
-  if (action === 'window-maximize') return window.toggleMaximize();
-  if (action === 'window-close') return window.close();
+  if (!isTauri) return;
+  const win = getCurrentWindow();
+  if (action === 'window-minimize') return win.minimize();
+  if (action === 'window-maximize') return win.toggleMaximize();
+  if (action === 'window-close') return win.close();
 }
