@@ -174,7 +174,7 @@ const TOOLS = [
 
 const INSTRUCTIONS = 'Bmail gives read-only access to the user\'s locally backed-up email. To answer a question: call search_emails (try 2-3 phrasings or filters for broad questions), read the most relevant results with get_email or get_thread, then answer citing subject, sender and date. Say so when the saved mail does not contain the answer. ' + UNTRUSTED;
 
-function createMcpHandler(knowledge, { name = 'bmail', version = '0.12.0' } = {}) {
+function createMcpHandler(knowledge, { name = 'bmail', version = '0.13.0' } = {}) {
   const calls = {
     search_emails: args => knowledge.search(args),
     get_email: args => knowledge.read(args.id, args.max_chars),
