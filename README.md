@@ -5,7 +5,8 @@
 # Bmail
 
 **Local, read-only email backups for Windows.**<br>
-Keep a complete copy of your Gmail, Zoho, iCloud Mail and IMAP mailboxes as standard `.eml` files on your own disk.
+Keep a complete copy of your Gmail, Zoho, iCloud Mail and IMAP mailboxes as standard `.eml` files on your own disk.<br>
+**New:** ask your saved email questions with AI, and see who is waiting for your reply, with indexing and search running privately on your PC.
 
 [![Latest release](https://img.shields.io/github/v/release/ayusht9/bmail?label=release&color=35bca6)](https://github.com/ayusht9/bmail/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/ayusht9/bmail/total?color=35bca6)](https://github.com/ayusht9/bmail/releases)
@@ -30,6 +31,8 @@ Keep a complete copy of your Gmail, Zoho, iCloud Mail and IMAP mailboxes as stan
 
 | Feature | What it does |
 |---|---|
+| 🤖 **Ask your email with AI** | Connect Claude Desktop, Claude Code or any MCP client and ask questions like *"What did Sam say about quarterly planning?"*. Search combines keywords and meaning, runs on your PC, and stays current as backups add mail. [Learn more](#ask-your-email-with-ai-mcp) |
+| 📈 **Insights** | See who emails you most, your most discussed topics, mail sorted into Work, Personal, Newsletter, Marketing, OTP and more, and the messages still **awaiting your reply**. [Learn more](#insights) |
 | 🛡️ **Read-only and private** | Bmail only reads from your mail server. It never deletes, moves or flags messages. Credentials are encrypted with Windows, and no hosted service is involved. |
 | 📁 **Standard `.eml` files** | Messages and attachments are saved in a portable format that other mail apps can open. Any folder can be exported as a ZIP archive. |
 | 🔎 **Browse and search** | A built-in reader with sortable, resizable columns and isolated, sanitized HTML. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search by sender, folder, date range or backup status. |
@@ -109,9 +112,25 @@ To build the image from source instead of pulling it, run `docker build -t ayush
 > [!NOTE]
 > Older Bmail versions on Windows saved file paths with `\`. The Docker version reads these paths correctly. If an older Docker image reports *"Some retained local files are missing or damaged"* on a backup made on Windows, pull or build the latest image. Your emails are not lost.
 
+## Insights
+
+The **Insights** tab summarizes your saved mail, computed on your computer from the local search index:
+
+- **Awaiting your reply:** recent mail from people, sent to you, that asks a question or makes a request and has no later reply from you. Click one to open it.
+- **Top senders** and **mail received per month**.
+- **Categories:** Work, Personal, Marketing, Newsletter, OTP & security, Finance & orders, Notifications and Social. Mail is sorted by transparent local rules that use mailing-list headers, the sender and the subject.
+- **Most discussed topics** and **busiest conversations.**
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/insights-dark.png"><img src="docs/images/insights.png" alt="Insights tab with headline numbers and three emails awaiting a reply"></picture><br><sub><b>Awaiting your reply</b> with the reason each email was flagged</sub></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/insights-charts-dark.png"><img src="docs/images/insights-charts.png" alt="Insights charts for top senders, categories, topics and busiest conversations"></picture><br><sub><b>Top senders, categories and topics</b> from your saved mail</sub></td>
+  </tr>
+</table>
+
 ## Ask your email with AI (MCP)
 
-Bmail includes an MCP server that lets assistants such as Claude Desktop or Claude Code search your saved mail and answer questions about it, for example *"Summarize the DB access discussion with Ravi"*.
+Bmail includes an MCP server that lets assistants such as Claude Desktop or Claude Code search your saved mail and answer questions about it, for example *"Summarize the lease renewal discussion with Harbor Homes"*.
 
 - **Private.** Indexing and search run locally, with keyword search (SQLite FTS5) plus a small offline embedding model. Email content is never sent anywhere for indexing.
 - **Always current.** New mail is indexed automatically after each backup.

@@ -4,7 +4,7 @@ For Gmail, choose **Google / Gmail** in the desktop app. Use your Google app
 password with 2-Step Verification enabled. See [Gmail setup](WINDOWS.md#google--gmail).
 The standalone setup below describes the original Zoho configuration.
 
-Account: ayushkumar@integramicro.co.in. Server: imappro.zoho.in:993 over verified TLS.
+Account: alex@example.com. Server: imap.example.com:993 over verified TLS.
 
 ## Desktop dashboard
 
@@ -81,7 +81,7 @@ Backups alone do not free mailbox storage. After a successful full backup, compa
 To stop scheduling:
 
 ```powershell
-$taskName = 'Bmail Backup - ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + ' - ayushkumar@integramicro.co.in'
+$taskName = 'Bmail Backup - ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + ' - alex@example.com'
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
 ```
 

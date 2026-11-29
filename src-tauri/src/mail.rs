@@ -91,3 +91,24 @@ pub async fn get_saved_mail(app: tauri::AppHandle, folder: Option<String>) -> Re
 pub async fn get_saved_message(app: tauri::AppHandle, file: String) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || read_mail(&app, json!({"kind": "message", "file": file}))).await.map_err(|e| e.to_string())?
 }
+
+/// Mailbox insights run in their own process so a first index build never
+/// blocks the shared reader that serves the Home list.
+#[tauri::command]
+pub async fn get_mail_insights(app: tauri::AppHandle) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let data = super::data_root(&app)?;
+        let engine = super::engine_root(&app)?;
+        let output = super::hidden_command(engine.join("node.exe")).arg(engine.join("mail-insights.cjs"))
+            .env("MAIL_VAULT_DATA_DIR", &data).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped())
+            .output().map_err(|e| format!("Could not analyse saved mail: {e}"))?;
+        if !output.status.success() {
+            let errors = String::from_utf8_lossy(&output.stderr);
+            let message = errors.lines().rev().map(str::trim)
+                .find(|line| !line.is_empty() && !line.contains("ExperimentalWarning") && !line.contains("--trace-warnings"))
+                .unwrap_or("Could not analyse saved mail.");
+            return Err(message.to_owned());
+        }
+        serde_json::from_slice(&output.stdout).map_err(|_| "Could not read mail insights.".into())
+    }).await.map_err(|e| e.to_string())?
+}

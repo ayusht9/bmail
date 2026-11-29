@@ -7,7 +7,9 @@ const { cosine } = require('./rag-embed.cjs');
 // .eml files stay authoritative; deleting .cache/rag.db only forces a rebuild.
 let parser;
 const simpleParser = (...args) => (parser ||= require('mailparser').simpleParser)(...args);
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+// Header signals for insights, stored as a bitmask in docs.flags.
+const FLAGS = { list: 1, bulk: 2, auto: 4, noreply: 8 };
 const CHUNK_CHARS = 1000;
 const CHUNK_OVERLAP = 150;
 const MAX_BODY_CHARS = 120000;
@@ -31,7 +33,8 @@ function openIndex(root) {
   }
   db.exec(`
     CREATE TABLE IF NOT EXISTS docs (id TEXT PRIMARY KEY, folder TEXT, file TEXT, sha256 TEXT, subject TEXT, sender TEXT,
-      recipients TEXT, sent_at INTEGER, message_id TEXT, thread_key TEXT, attachments TEXT, bytes INTEGER);
+      recipients TEXT, sent_at INTEGER, message_id TEXT, thread_key TEXT, attachments TEXT, bytes INTEGER,
+      from_addr TEXT, to_addrs TEXT, cc_addrs TEXT, flags INTEGER);
     CREATE INDEX IF NOT EXISTS docs_thread ON docs(thread_key);
     CREATE INDEX IF NOT EXISTS docs_date ON docs(sent_at);
     CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, doc_id TEXT, ord INTEGER, text TEXT, vec BLOB);
@@ -74,6 +77,23 @@ function chunkText(text, size = CHUNK_CHARS, overlap = CHUNK_OVERLAP) {
 function threadKey(mail) {
   const references = Array.isArray(mail.references) ? mail.references : mail.references ? [mail.references] : [];
   return references[0] || mail.inReplyTo || mail.messageId || null;
+}
+
+const addresses = field => (Array.isArray(field) ? field : field ? [field] : [])
+  .flatMap(group => group.value || []).flatMap(entry => entry.group ? entry.group : [entry])
+  .map(entry => String(entry.address || '').toLowerCase()).filter(Boolean);
+
+// Lower-cased addresses plus mailing-list/automation header flags.
+function addressing(mail) {
+  const header = name => String(mail.headers?.get(name) ?? '').toLowerCase();
+  const fromAddr = addresses(mail.from)[0] || '';
+  let flags = 0;
+  if (mail.headers?.has('list') || mail.headers?.has('list-unsubscribe') || mail.headers?.has('list-id')) flags |= FLAGS.list;
+  if (/^(bulk|list|junk)$/.test(header('precedence').trim())) flags |= FLAGS.bulk;
+  const auto = header('auto-submitted');
+  if ((auto && auto !== 'no') || mail.headers?.has('x-autoreply') || mail.headers?.has('x-autorespond')) flags |= FLAGS.auto;
+  if (/^(no-?reply|do-?not-?reply|donotreply|mailer-daemon|notifications?|alerts?|bounce)[^@]*@/.test(fromAddr)) flags |= FLAGS.noreply;
+  return { fromAddr, toAddrs: addresses(mail.to).join(' '), ccAddrs: addresses(mail.cc).join(' '), flags };
 }
 
 async function parseEmail(file) {
@@ -120,7 +140,7 @@ async function syncIndex(root, { embedder = null, onProgress = () => {}, shouldS
     result.removed = stale.filter(id => !wanted.has(id)).length;
     const pending = [...wanted].filter(([id, record]) => existing.get(id) !== record.sha256);
     const base = path.resolve(root);
-    const insertDoc = db.prepare('INSERT OR REPLACE INTO docs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const insertDoc = db.prepare('INSERT OR REPLACE INTO docs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const insertChunk = db.prepare('INSERT INTO chunks (doc_id, ord, text, vec) VALUES (?, ?, ?, ?)');
     const insertFts = db.prepare('INSERT INTO chunk_fts (rowid, subject, sender, body) VALUES (?, ?, ?, ?)');
     let done = 0;
@@ -143,14 +163,15 @@ async function syncIndex(root, { embedder = null, onProgress = () => {}, shouldS
         const chunks = chunkText(body);
         if (!chunks.length) chunks.push('');
         batch.push({ id, record, subject, sender, recipients, date, attachments, header,
-          messageId: mail.messageId || null, thread: threadKey(mail),
+          messageId: mail.messageId || null, thread: threadKey(mail), ...addressing(mail),
           chunks: chunks.map(text => ({ text, vec: embedder ? embedder.embed(header + '\n' + text) : null })) });
       }
       transaction(db, () => {
         for (const doc of batch) {
           removeDoc(db, doc.id);
           insertDoc.run(doc.id, doc.record.folder, doc.record.file, doc.record.sha256, doc.subject, doc.sender, doc.recipients,
-            doc.date, doc.messageId, doc.thread, JSON.stringify(doc.attachments), doc.record.bytes || null);
+            doc.date, doc.messageId, doc.thread, JSON.stringify(doc.attachments), doc.record.bytes || null,
+            doc.fromAddr, doc.toAddrs, doc.ccAddrs, doc.flags);
           doc.chunks.forEach((chunk, ord) => {
             const { lastInsertRowid } = insertChunk.run(doc.id, ord, chunk.text, toBlob(chunk.vec));
             insertFts.run(lastInsertRowid, doc.subject, doc.sender, (ord === 0 ? doc.header + '\n' : '') + chunk.text);
@@ -348,4 +369,4 @@ async function readEmail(root, id, maxChars = 20000) {
     body: text.length > maxChars ? text.slice(0, maxChars) + '\n…[truncated]' : text, truncated: text.length > maxChars };
 }
 
-module.exports = { openIndex, syncIndex, indexStatus, searchIndex, readEmail, threadDocs, chunkText, cleanBody, ftsQuery, manifestRecords };
+module.exports = { FLAGS, indexPath, openIndex, syncIndex, indexStatus, searchIndex, readEmail, threadDocs, chunkText, cleanBody, ftsQuery, manifestRecords };

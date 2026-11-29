@@ -5,6 +5,7 @@ const { spawn } = require('node:child_process');
 const readMail = require('../engine/read-mail.cjs');
 const { atomicWrite } = require('../engine/backup.cjs');
 const mcp = require('../engine/mcp-server.cjs');
+const { mailInsights } = require('../engine/mail-insights.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -581,6 +582,8 @@ async function handleInvoke(command, args = {}) {
         },
         dataRoot
       );
+    case 'get_mail_insights':
+      return mailInsights(dataRoot);
     case 'get_saved_mail':
       return readMail.handle({ kind: 'list', folder: args.folder ?? null }, dataRoot);
     case 'get_saved_message':

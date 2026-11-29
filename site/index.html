@@ -71,6 +71,12 @@
 
   /* Hero */
   .hero { padding-block: 88px 72px; text-align: center; }
+  .ai-badge { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; margin: 0 auto 22px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); font-size: 14px; text-decoration: none; }
+  .ai-badge strong { color: var(--mint-deep); }
+  figure.shot { margin: 28px 0 0; }
+  figure.shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 40px rgb(16 61 67 / .12); }
+  figure.shot figcaption { margin-top: 10px; color: var(--ink-soft); font-size: 14px; text-align: center; }
+  .shots { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
   .hero img.mark { width: 88px; height: 88px; margin-bottom: 28px; filter: drop-shadow(0 10px 24px rgb(16 61 67 / .25)); }
   .hero h1 {
     font-size: clamp(36px, 6vw, 60px); line-height: 1.08; letter-spacing: -0.025em;
@@ -164,6 +170,7 @@
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#docker">Docker</a>
+      <a href="#insights">Insights</a>
       <a href="#ai">Ask with AI</a>
       <a href="#docs">Docs</a>
       <a class="gh" href="https://github.com/ayusht9/bmail">GitHub</a>
@@ -174,8 +181,9 @@
 <main>
   <div class="hero wrap">
     <img class="mark" src="logo.svg" alt="Bmail logo">
+    <a class="ai-badge" href="#ai"><strong>New</strong> Ask your email with AI, and see what’s waiting for your reply →</a>
     <h1>Your email, <em>on your own disk</em>.</h1>
-    <p class="lede">Bmail is a free, open-source Windows app that keeps a local, read-only backup of your mailboxes as standard <code>.eml</code> files. You can browse, search and export them, and Bmail can check for new mail on a schedule.</p>
+    <p class="lede">Bmail is a free, open-source Windows app that keeps a local, read-only backup of your mailboxes as standard <code>.eml</code> files. You can browse, search and export them, check for new mail on a schedule, and now ask questions about your mail with AI, privately on your own PC.</p>
     <div class="ctas">
       <a class="btn primary" href="https://github.com/ayusht9/bmail/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
@@ -283,11 +291,24 @@ docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/
     </div>
   </section>
 
-  <section id="ai">
+  <section id="insights">
+    <div class="wrap">
+      <div class="kicker">Insights</div>
+      <h2>Know what needs your attention</h2>
+      <p class="sub">The Insights tab reads your saved mail on your computer and shows who emails you most, your most discussed topics, mail sorted into Work, Personal, Newsletter, Marketing, OTP and more, and the messages still awaiting your reply.</p>
+      <div class="shots">
+        <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="insights-dark.png"><img src="insights.png" alt="Insights tab with headline numbers and three emails awaiting a reply" width="1280" height="800" loading="lazy"></picture><figcaption>Awaiting your reply, with the reason each email was flagged</figcaption></figure>
+        <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="insights-charts-dark.png"><img src="insights-charts.png" alt="Top senders, categories, topics and busiest conversations" width="1280" height="800" loading="lazy"></picture><figcaption>Top senders, categories and topics</figcaption></figure>
+      </div>
+      <p class="fine">Screenshots show a fictional demo mailbox.</p>
+    </div>
+  </section>
+
+  <section id="ai" class="alt">
     <div class="wrap">
       <div class="kicker">Ask with AI</div>
       <h2>Ask your saved email anything</h2>
-      <p class="sub">Bmail includes an MCP server, so assistants like Claude Desktop and Claude Code can search your backup and answer questions such as <em>“Summarize the DB access discussion with Ravi.”</em></p>
+      <p class="sub">Bmail includes an MCP server, so assistants like Claude Desktop and Claude Code can search your backup and answer questions such as <em>“Summarize the lease renewal discussion with Harbor Homes.”</em></p>
       <div class="grid">
         <div class="card">
           <h3>Private search</h3>
@@ -309,7 +330,7 @@ docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/
     </div>
   </section>
 
-  <section id="docs" class="alt">
+  <section id="docs">
     <div class="wrap">
       <div class="kicker">Documentation</div>
       <h2>Learn more</h2>

@@ -13,6 +13,7 @@ import { workspaceTabs, workspaceTabStrip } from './workspace.js';
 import { renderWorkspace } from './workspace-render.js';
 import { controlIcon } from './control-icons.js';
 import { historyPane } from './history.js';
+import { insightsView } from './insights.js';
 import { readingPane } from './reader.js';
 import { createDashboardPoller } from './polling.js';
 import { createNavigation } from './navigation.js';
@@ -172,6 +173,19 @@ let addingAccount = false;
 let selectedFolder = '';
 let folderFilter = '';
 let savedMail = { key: '', rows: [], loading: false, error: '' };
+let insights = { key: '', account: '', data: null, loading: false, error: '' };
+
+// Insights reload when the account or the saved mail changes, or on request.
+function loadInsights(force = false) {
+  const key = JSON.stringify([dashboard.user, dashboard.localStats?.messages || 0, dashboard.mailIndexStamp || '']);
+  if ((!force && insights.key === key) || (insights.loading && insights.account === dashboard.user)) return;
+  const request = { key, account: dashboard.user, data: insights.account === dashboard.user ? insights.data : null, loading: true, error: '' };
+  insights = request;
+  invoke('get_mail_insights')
+    .then(data => { request.data = data; })
+    .catch(error => { request.error = userMessage(error); })
+    .finally(() => { request.loading = false; if (insights === request && activeTab === 'insights' && !document.querySelector('dialog[open]')) render(); });
+}
 let selectedMessage = { file: '', message: null, loading: false, error: '' };
 let pendingMessageBackup = null;
 let messageFolderKey = '';
@@ -483,11 +497,13 @@ function render() {
   const state = healthy ? 'healthy' : run && !intentional ? 'attention' : 'empty';
   if (selectedFolder && !mailboxFolders(dashboard).includes(selectedFolder)) selectedFolder = '';
   if (activeTab === 'mailbox') loadSavedMail();
+  if (activeTab === 'insights' && dashboard.user?.includes('@')) loadInsights();
   const folderKey = JSON.stringify([dashboard.user, selectedFolder]);
   if (messageFolderKey !== folderKey) { messageFolderKey = folderKey; selectedMessage = { file: '', message: null, loading: false, error: '' }; }
   const workspaceBody = activeTab === 'preferences' ? preferencesView(themePreference(), desktopPreferences, preferencesSaving, preferencesError, escapeHtml, schedulePreferencesMarkup(dashboard.schedule, { saving: schedulePreferencesSaving, error: schedulePreferencesError, backupRunning: dashboard.backupRunning }, escapeHtml), cloudMarkup() + cloudMarkup('dropbox') + cloudMarkup('icloud') + onedriveBackupView())
     : activeTab === 'scheduler' ? schedulerView(dashboard, escapeHtml, schedulerDraft)
     : activeTab === 'options' ? `<div class="backup-page"><div class="backup-page-actions"><button type="button" class="backup-icon" data-action="cloud-preferences" aria-label="Cloud backup" title="Cloud backup">${controlIcon('cloud')}</button>${backupControls(dashboard, busy, controlBusy, busyAction, escapeHtml)}<button class="backup-icon" data-action="open-backups" aria-label="Open backup folder" title="Open backup folder">${controlIcon('folder')}</button></div><div class="backup-progress-slot">${progressPanel(currentProgressDashboard(), escapeHtml, formatNumber)}</div>${backupOptionsView(dashboard, escapeHtml, backupOptionsDraft)}</div>`
+    : activeTab === 'insights' ? insightsView(insights, escapeHtml, formatDate, formatNumber)
     : activeTab === 'activity' ? historyPane(dashboard, historyFilter, selectedHistoryRun, escapeHtml, formatDate, formatNumber)
     : `<div class="mailbox-panes">${mailList()}${paneDivider('mail')}${readerToggle()}${readingPane({ ...selectedMessage, backupBusy: busy || dashboard.backupRunning }, escapeHtml, formatDate)}</div>`;
 
@@ -516,7 +532,7 @@ function render() {
           <button type="button" data-action="navigate-back" aria-label="Back" title="Back" ${navigationBusy() || !navigation.canMove(-1) ? 'disabled' : ''}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m9 4-6 6 6 6M3 10h14"/></svg></button>
           <button type="button" data-action="navigate-forward" aria-label="Forward" title="Forward" ${navigationBusy() || !navigation.canMove(1) ? 'disabled' : ''}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m11 4 6 6-6 6M3 10h14"/></svg></button>
         </nav>${workspaceTabStrip(activeTab, navigationBusy())}<button type="button" class="universal-search-trigger" data-action="universal-search" aria-label="Search Bmail" title="Search Bmail (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg></button></div>
-        ${!['mailbox', 'activity', 'preferences'].includes(activeTab) ? `<section class="run-banner ${state}" aria-label="Backup status">${backupBannerContents()}</section>` : ''}
+        ${!['mailbox', 'insights', 'activity', 'preferences'].includes(activeTab) ? `<section class="run-banner ${state}" aria-label="Backup status">${backupBannerContents()}</section>` : ''}
         ${operationFailure ? `<section class="operation-error" role="alert"><div><strong>${operationFailure.action === 'new-mail' ? 'New mail check failed' : operationFailure.action === 'stats' ? 'Mailbox sync failed' : 'Action failed'}</strong><p>${escapeHtml(userMessage(operationFailure.message))}</p></div><div><button data-action="${escapeHtml(operationFailure.action)}" ${busy ? 'disabled' : ''}>Retry</button><button data-action="dismiss-error">Dismiss</button></div></section>` : ''}
         ${!dashboard.credentialReady ? `<aside class="notice">Connect an account to start backing up. <button data-action="setup" ${busy ? 'disabled' : ''}>Set up mailbox</button></aside>` : ''}
         ${run?.error ? `<aside class="notice error">${escapeHtml(userMessage(run.error))} Completed downloads are retained.</aside>` : ''}
@@ -733,6 +749,8 @@ app.addEventListener('click', event => {
   if (action === 'navigate-back' || action === 'navigate-forward') { moveNavigation(action === 'navigate-back' ? -1 : 1); return; }
   if (action === 'new-mail') { startupMailChecked.delete(dashboard.user); newMailRetryAfter.delete(dashboard.user); checkStartupMail(); return; }
   if (action === 'select-message') { openMessage(button.dataset.file, button.dataset.id); return; }
+  if (action === 'refresh-insights') { loadInsights(true); render(); return; }
+  if (action === 'open-insight-mail') { const { file, id } = button.dataset; void selectTab('mailbox').then(() => openMessage(file, id)); return; }
   if (action === 'retry-message') { openMessage(selectedMessage.file); return; }
   if (action === 'retry-mail') { savedMail.key = ''; render(); return; }
   if (action === 'mail-page') {

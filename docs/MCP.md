@@ -2,9 +2,9 @@
 
 Bmail includes a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. It lets an AI assistant such as Claude Desktop or Claude Code search your **saved** email and answer questions about it, for example:
 
-- "When is the Canara Bank UAT setup due, and who is handling it?"
-- "Summarize the DB access discussion with Ravi."
-- "What did Union Bank send me about the meeting link last week?"
+- "When is the Fabrikam invoice due, and has it been paid?"
+- "Summarize the lease renewal discussion with Harbor Homes."
+- "What did Sam send me about quarterly planning last week?"
 
 The assistant decides what to search, reads the most relevant emails and threads, and answers with references to subject, sender and date.
 
