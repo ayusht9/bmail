@@ -400,7 +400,18 @@ async function runAction(action) {
   };
   const flag = map[action];
   if (!flag) throw new Error(`Unknown action: ${action}`);
-  return runEngineAndWait(dataRoot, [flag]);
+  const result = await runEngineAndWait(dataRoot, [flag]);
+  if (action === 'new-mail') {
+    const snapshot = readJson(path.join(backupRootOf(dataRoot), 'new-mail-status.json'));
+    if (!snapshot) throw new Error('Mailbox check produced no result.');
+    return JSON.stringify({
+      checkedAt: snapshot.checkedAt,
+      folders: Array.isArray(snapshot.folders)
+        ? snapshot.folders.map(folder => ({ name: folder.name, newMessages: folder.newMessages }))
+        : [],
+    });
+  }
+  return result;
 }
 
 function saveBackupOptions(options) {
@@ -568,7 +579,7 @@ async function handleInvoke(command, args = {}) {
     case 'get_saved_message':
       return readMail.handle({ kind: 'message', file: args.file }, dataRoot);
     case 'watch_mail':
-      return readJson(path.join(backupRootOf(dataRoot), 'mailbox-status.json'));
+      return readJson(path.join(backupRootOf(dataRoot), 'new-mail-status.json'));
     case 'manage_schedule':
       return manageSchedule(args.action, args.schedule);
     case 'set_mail_badge':
