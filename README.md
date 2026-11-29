@@ -79,6 +79,36 @@ Keep a complete copy of your Gmail, Zoho, iCloud Mail and IMAP mailboxes as stan
 > [!NOTE]
 > Updates are installed manually with the setup executable. Bmail never checks for or installs updates on its own. Keep your application data when upgrading.
 
+## Running with Docker
+
+Bmail can also run as a web app in Docker and is then available at `http://localhost:3000`. Mount your Bmail data folder at `/data`. If you mount the desktop app's folder (`%LOCALAPPDATA%\Bmail`), Docker and the desktop app share the same accounts, settings and backups.
+
+**PowerShell**
+
+```powershell
+docker pull ayusht9/bmail:latest
+docker rm -f bmail
+docker run -d --name bmail -p 3000:3000 -v "$env:LOCALAPPDATA\Bmail:/data" ayusht9/bmail:latest
+```
+
+**Command Prompt (cmd.exe)**
+
+```cmd
+docker pull ayusht9/bmail:latest
+docker rm -f bmail
+docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/bmail:latest
+```
+
+**Docker Compose**: `docker compose up -d --build` builds from source and mounts `%LOCALAPPDATA%\Bmail` (or `./bmail-data/Bmail` if `LOCALAPPDATA` isn't set).
+
+To build the image from source instead of pulling it, run `docker build -t ayusht9/bmail:latest .` in the repository root, then use the `docker run` command above without `docker pull`.
+
+> [!IMPORTANT]
+> Run backups from only one app at a time, either Docker or the desktop app. Both use the same backup folder.
+
+> [!NOTE]
+> Older Bmail versions on Windows saved file paths with `\`. The Docker version reads these paths correctly. If an older Docker image reports *"Some retained local files are missing or damaged"* on a backup made on Windows, pull or build the latest image. Your emails are not lost.
+
 ## Documentation
 
 | Guide | What's inside |

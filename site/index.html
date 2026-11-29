@@ -128,6 +128,8 @@
     font-weight: 700; background: var(--brand); color: #f4fffc;
   }
   @media (prefers-color-scheme: dark) { ol.steps li::before { background: var(--mint); color: #08201f; } }
+  pre.cmd { margin: 8px 0 20px; padding: 16px 18px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .cmd-label { margin: 18px 0 0; font-weight: 600; font-size: 15px; }
   ol.steps h3 { margin: 0 0 6px; font-size: 18px; }
   ol.steps p { margin: 0; color: var(--ink-soft); font-size: 15px; }
 
@@ -161,6 +163,7 @@
     <nav>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
+      <a href="#docker">Docker</a>
       <a href="#docs">Docs</a>
       <a class="gh" href="https://github.com/ayusht9/bmail">GitHub</a>
     </nav>
@@ -256,6 +259,25 @@
       </ol>
       <div class="note">
         <strong>Heads up:</strong> the installer isn't code-signed yet, so Windows SmartScreen may show a warning. Each release includes a SHA-256 checksum that you can use to verify your download.
+      </div>
+    </div>
+  </section>
+
+  <section id="docker" class="alt">
+    <div class="wrap">
+      <div class="kicker">Docker</div>
+      <h2>Run Bmail in a container</h2>
+      <p class="sub">Bmail also runs as a web app at <code>http://localhost:3000</code>. Mount your Bmail data folder at <code>/data</code>. If you mount the desktop app's folder, both apps share the same accounts and backups.</p>
+      <p class="cmd-label">PowerShell</p>
+      <pre class="cmd">docker pull ayusht9/bmail:latest
+docker rm -f bmail
+docker run -d --name bmail -p 3000:3000 -v "$env:LOCALAPPDATA\Bmail:/data" ayusht9/bmail:latest</pre>
+      <p class="cmd-label">Command Prompt</p>
+      <pre class="cmd">docker pull ayusht9/bmail:latest
+docker rm -f bmail
+docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/bmail:latest</pre>
+      <div class="note">
+        <strong>Good to know:</strong> run backups from only one app at a time, Docker or desktop. Backups made by older Windows versions are fully readable in Docker. If an older image says local files are missing, pull the latest image. Your emails are safe.
       </div>
     </div>
   </section>

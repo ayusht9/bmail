@@ -80,7 +80,7 @@ function checkFile(state, base, record, now, reuse) {
   const cached = reuse && state.checks.get(record.file);
   if (cached && cached.expected === record.bytes && now - cached.at < FILE_CHECK_MS) return cached;
   const result = { expected: record.bytes, at: now, backedUp: false, bytes: record.bytes || 0, stat: null };
-  const source = path.resolve(base, record.file);
+  const source = path.resolve(base, String(record.file).replace(/\\/g, '/'));
   if (inside(base, source)) {
     try {
       const stat = fs.lstatSync(source, { throwIfNoEntry: false });
@@ -126,7 +126,7 @@ async function listSavedMail(root, selected, reuse = false) {
         if (!cache) { try { cache = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch { cache = {}; } }
         if (cache[record.file]?.stamp === check.stat) sentAt = cache[record.file].sentAt;
         else {
-          try { sentAt = await headerDate(path.resolve(base, record.file), check.bytes); } catch { sentAt = null; }
+          try { sentAt = await headerDate(path.resolve(base, String(record.file).replace(/\\/g, '/')), check.bytes); } catch { sentAt = null; }
           cache[record.file] = { stamp: check.stat, sentAt }; changed = true;
         }
       }
