@@ -4,6 +4,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readMail = require('../engine/read-mail.cjs');
 const { atomicWrite } = require('../engine/backup.cjs');
+const mcp = require('../engine/mcp-server.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -744,10 +745,23 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
+  if (reqUrl.pathname === '/mcp' && mcpHttp) {
+    mcpHttp(req, res).catch(() => { if (!res.headersSent) { res.writeHead(500); res.end(); } });
+    return;
+  }
   serveStatic(reqUrl.pathname, res);
 });
+
+// Email RAG + MCP: indexes saved mail in the background and keeps it current
+// as backups add mail. Disable with BMAIL_MCP=off.
+let mcpHttp = null;
+if (process.env.BMAIL_MCP !== 'off') {
+  const knowledge = mcp.createKnowledge(BASE_ROOT);
+  mcpHttp = mcp.createHttpHandler(mcp.createMcpHandler(knowledge), mcp.loadToken(BASE_ROOT));
+}
 
 startScheduler();
 server.listen(PORT, HOST, () => {
   console.log(`Bmail web server listening on http://${HOST}:${PORT} (data: ${BASE_ROOT})`);
+  if (mcpHttp) console.log(`MCP endpoint: http://${HOST}:${PORT}/mcp (bearer token in ${process.env.BMAIL_MCP_TOKEN ? 'BMAIL_MCP_TOKEN' : path.join(BASE_ROOT, 'mcp-token.txt')})`);
 });

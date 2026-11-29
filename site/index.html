@@ -164,6 +164,7 @@
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#docker">Docker</a>
+      <a href="#ai">Ask with AI</a>
       <a href="#docs">Docs</a>
       <a class="gh" href="https://github.com/ayusht9/bmail">GitHub</a>
     </nav>
@@ -282,6 +283,32 @@ docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/
     </div>
   </section>
 
+  <section id="ai">
+    <div class="wrap">
+      <div class="kicker">Ask with AI</div>
+      <h2>Ask your saved email anything</h2>
+      <p class="sub">Bmail includes an MCP server, so assistants like Claude Desktop and Claude Code can search your backup and answer questions such as <em>“Summarize the DB access discussion with Ravi.”</em></p>
+      <div class="grid">
+        <div class="card">
+          <h3>Private search</h3>
+          <p>Keyword search and a small offline embedding model run on your computer. Email content is never sent anywhere for indexing.</p>
+        </div>
+        <div class="card">
+          <h3>Always current</h3>
+          <p>New mail is indexed automatically after each backup. There's nothing to rebuild by hand.</p>
+        </div>
+        <div class="card">
+          <h3>Read-only tools</h3>
+          <p>The tools search, read emails and threads, and report status. They never change, move or delete mail.</p>
+        </div>
+      </div>
+      <p class="cmd-label">Desktop (Claude Code)</p>
+      <pre class="cmd">claude mcp add bmail -- "%LOCALAPPDATA%\Bmail\engine\node.exe" "%LOCALAPPDATA%\Bmail\engine\mcp-server.cjs"</pre>
+      <p class="cmd-label">Docker</p>
+      <pre class="cmd">claude mcp add --transport http bmail http://localhost:3000/mcp --header "Authorization: Bearer &lt;token from mcp-token.txt&gt;"</pre>
+    </div>
+  </section>
+
   <section id="docs" class="alt">
     <div class="wrap">
       <div class="kicker">Documentation</div>
@@ -295,6 +322,7 @@ docker run -d --name bmail -p 3000:3000 -v "%LOCALAPPDATA%\Bmail:/data" ayusht9/
         <a href="https://github.com/ayusht9/bmail/blob/main/docs/GOOGLE-DRIVE.md"><strong>Google Drive</strong><span>Cloud backup setup</span></a>
         <a href="https://github.com/ayusht9/bmail/blob/main/docs/DROPBOX.md"><strong>Dropbox</strong><span>Cloud backup setup</span></a>
         <a href="https://github.com/ayusht9/bmail/blob/main/docs/STATS.md"><strong>Statistics</strong><span>Mailbox coverage checks</span></a>
+        <a href="https://github.com/ayusht9/bmail/blob/main/docs/MCP.md"><strong>Ask with AI (MCP)</strong><span>AI search and answers over saved mail</span></a>
         <a href="https://github.com/ayusht9/bmail/blob/main/RELEASES.md"><strong>Release notes</strong><span>What's new in each version</span></a>
       </div>
     </div>
