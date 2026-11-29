@@ -41,3 +41,7 @@ src-tauri/icons/*
 !src-tauri/icons/128x128@2x.png
 !src-tauri/icons/icon.ico
 !src-tauri/icons/icon.png
+
+# Email RAG / MCP runtime files
+/models/
+mcp-token.txt

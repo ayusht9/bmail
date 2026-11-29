@@ -21,7 +21,8 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOST=0.0.0.0 \
     BMAIL_DATA_DIR=/data \
-    MAIL_VAULT_DATA_DIR=/data
+    MAIL_VAULT_DATA_DIR=/data \
+    BMAIL_MODEL_DIR=/app/models/potion-base-8M
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
@@ -29,6 +30,10 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY engine ./engine
 COPY server ./server
+
+# Bake the pinned, hash-verified local search model into the image so email
+# search works offline. Mail content is never sent anywhere.
+RUN node engine/rag-embed.cjs --download /app/models/potion-base-8M
 
 RUN mkdir -p /data
 VOLUME ["/data"]

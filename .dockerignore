@@ -15,3 +15,5 @@ retired-accounts
 *.log
 *.exe
 *.msi
+models
+mcp-token.txt

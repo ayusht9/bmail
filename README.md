@@ -109,6 +109,24 @@ To build the image from source instead of pulling it, run `docker build -t ayush
 > [!NOTE]
 > Older Bmail versions on Windows saved file paths with `\`. The Docker version reads these paths correctly. If an older Docker image reports *"Some retained local files are missing or damaged"* on a backup made on Windows, pull or build the latest image. Your emails are not lost.
 
+## Ask your email with AI (MCP)
+
+Bmail includes an MCP server that lets assistants such as Claude Desktop or Claude Code search your saved mail and answer questions about it, for example *"Summarize the DB access discussion with Ravi"*.
+
+- **Private.** Indexing and search run locally, with keyword search (SQLite FTS5) plus a small offline embedding model. Email content is never sent anywhere for indexing.
+- **Always current.** New mail is indexed automatically after each backup.
+- **Read-only.** The tools are `search_emails`, `get_email`, `get_thread`, `mailbox_status` and `refresh_index`.
+
+**Desktop (Claude Code):**
+
+```cmd
+claude mcp add bmail -- "%LOCALAPPDATA%\Bmail\engine\node.exe" "%LOCALAPPDATA%\Bmail\engine\mcp-server.cjs"
+```
+
+**Docker:** connect to `http://localhost:3000/mcp` using the bearer token in `mcp-token.txt`.
+
+See [docs/MCP.md](docs/MCP.md) for Claude Desktop setup, Docker details and privacy notes.
+
 ## Documentation
 
 | Guide | What's inside |
@@ -117,6 +135,7 @@ To build the image from source instead of pulling it, run `docker build -t ayush
 | [Backup engine](docs/BACKUP-README.md) | How backups are stored and verified |
 | [Scheduler and preferences](docs/SCHEDULER.md) | Schedules, notifications and history |
 | [Backup statistics](docs/STATS.md) | Mailbox coverage checks |
+| [Ask your email (MCP)](docs/MCP.md) | AI search and answers over saved mail |
 | [iCloud](docs/ICLOUD.md) | iCloud Mail and iCloud Drive folder copies |
 | [Google Drive](docs/GOOGLE-DRIVE.md) | Cloud backup and setup |
 | [Dropbox](docs/DROPBOX.md) | Cloud backup and public app registration |
