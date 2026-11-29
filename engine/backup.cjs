@@ -97,6 +97,9 @@ function validateRecord(root, record) {
     return bytes.length === record.bytes && digest(bytes) === record.sha256;
   } catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 }
+function removeLockFile(filename) {
+  try { fs.unlinkSync(filename); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+}
 function acquireLock(root, kind = 'backup') {
   const filename = path.join(root, '.backup.lock');
   if (fs.existsSync(filename)) {
@@ -104,11 +107,11 @@ function acquireLock(root, kind = 'backup') {
     let alive = true;
     try { process.kill(lock.pid, 0); } catch (error) { if (error.code === 'ESRCH') alive = false; }
     if (alive) throw Object.assign(new Error('A backup or verification is already running'), { code: 'BACKUP_BUSY' });
-    fs.unlinkSync(filename);
+    removeLockFile(filename);
   }
   try { fs.writeFileSync(filename, JSON.stringify({ pid: process.pid, kind }), { flag: 'wx' }); }
   catch (error) { if (error.code === 'EEXIST') throw Object.assign(new Error('A backup or verification is already running'), { code: 'BACKUP_BUSY' }); throw error; }
-  return () => fs.unlinkSync(filename);
+  return () => removeLockFile(filename);
 }
 function verify(root, manifest) {
   const invalid = [];
