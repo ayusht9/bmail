@@ -76,6 +76,7 @@
   figure.shot { margin: 28px 0 0; }
   figure.shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 40px rgb(16 61 67 / .12); }
   figure.shot figcaption { margin-top: 10px; color: var(--ink-soft); font-size: 14px; text-align: center; }
+  .demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; border: 1px solid var(--line); background: #0a1d20; box-shadow: 0 24px 60px rgb(16 61 67 / .18); }
   .shots { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
   .hero img.mark { width: 88px; height: 88px; margin-bottom: 28px; filter: drop-shadow(0 10px 24px rgb(16 61 67 / .25)); }
   .hero h1 {
@@ -167,6 +168,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="logo.svg" alt="">Bmail</a>
     <nav>
+      <a href="#demo">Demo</a>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#docker">Docker</a>
@@ -202,6 +204,19 @@
       <span class="pill soon">Outlook (coming soon)</span>
     </div>
   </div>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="kicker">Demo</div>
+      <h2>See it in action</h2>
+      <p class="sub">A 48-second tour: backups, search, Insights and asking your email with AI.</p>
+      <video class="demo-video" controls playsinline preload="none" poster="bmail-demo-poster.jpg" width="1920" height="1080">
+        <source src="bmail-demo.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="bmail-demo.mp4">Download the demo (MP4)</a>.
+      </video>
+      <p class="fine">Shows a fictional demo mailbox. Sound on for the narration.</p>
+    </div>
+  </section>
 
   <section id="features" class="alt">
     <div class="wrap">

@@ -100,7 +100,7 @@ fixture.insights = {
   months: months.map((month, i) => ({ month, count: [71, 84, 92, 88, 97, 79, 86, 102, 95, 110, 118, 115][i] })),
 };
 
-(async () => {
+if (require.main === module) (async () => {
   fs.mkdirSync(out, { recursive: true });
   const server = http.createServer((request, response) => {
     const file = path.resolve(root, '.' + new URL(request.url, 'http://localhost').pathname);
@@ -182,3 +182,6 @@ fixture.insights = {
     server.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+// Shared with the demo video recorder.
+module.exports = { fixture, root };

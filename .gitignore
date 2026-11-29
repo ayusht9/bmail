@@ -45,3 +45,4 @@ src-tauri/icons/*
 # Email RAG / MCP runtime files
 /models/
 mcp-token.txt
+/media/

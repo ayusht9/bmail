@@ -21,7 +21,9 @@
     "test:search:ui": "node scripts/test-mail-search.cjs",
     "screenshots": "node scripts/capture-readme-screenshots.cjs",
     "test:cache": "cargo test --manifest-path src-tauri/Cargo.toml --lib cache::tests",
-    "test:mailbox-removal": "tauri build --debug --config src-tauri/tauri.setup-test.conf.json --no-bundle && node scripts/test-mailbox-removal.cjs"
+    "test:mailbox-removal": "tauri build --debug --config src-tauri/tauri.setup-test.conf.json --no-bundle && node scripts/test-mailbox-removal.cjs",
+    "demo-video": "node scripts/record-demo-video.cjs",
+    "demo-voiceover": "node scripts/demo-voiceover.cjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.8.0",
